@@ -295,6 +295,21 @@ So the self-model needs a *restoring* element, a parallel spring or a stop; seri
 does not supply one. This is C7 in its correct form, and it bears on the v3 wording noted on
 25 Nov. Joint stops are an undeclared restoring element in every bench chain with a bend limit.
 
+## 2026-11-29 · Revision memo for the preprint
+
+The consequences for v3 found so far are collected in `reviews/v3-revision-memo.md`, a standing
+list to be worked through at the next revision. Each item gives where v3 says it, the bench
+evidence and where it lives, and a suggested revision. The eight items:
+
+1. Series vs parallel elasticity (§3.5, §3.10, C7).
+2. C7 as a restoring element within a bounded range of stiffness.
+3. Table 3, first row.
+4. Table 2 against §5.2 on recovery quality.
+5. Appendix B conditions: stops, gravity, Eq. 2, "series spring".
+6. Afferent vs efference.
+7. Terrain shapes the wobble, not the rhythm.
+8. The Eq. 14 raw-count clause, carried from the ledger, and touch values.
+
 ## Publication
 
 - Live page: <https://claude.ai/artifact/PepmNmqmfnP6vyWuaAi3eD> (public).
