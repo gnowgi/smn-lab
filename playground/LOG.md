@@ -340,6 +340,10 @@ Source: `playground/disk/`.
 - **Not shown:** tentacles; the IN messaging net across the mesoglea; gravity; contact; any claim
   about real Hydra.
 - **Limitation.** The page has no 2-D fallback: without WebGL it shows the error.
+- **Fix, same evening.** GN's local run gave "file not found". The disk page needs the engine and
+  three.js files, which are not in git, and `tools/build.sh` had not been extended to assemble them
+  for it. It now builds `dist/disk/`. This was checked from a fresh clone: every file is served, the
+  page's self-check passes, and the first poke gives the bench's numbers.
 
 ## Publication
 

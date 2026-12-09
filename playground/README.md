@@ -30,6 +30,7 @@ experiment is labelled as a playground extension.
 | `tools/floors.py` | the Python bench's own round-off floor (a 1e-15 perturbation), against which non-bit-level runs are judged |
 | `tools/probes/` | one-off probes referred to in `LOG.md` |
 | `patches/mujoco-js-noeval.patch` | a closure invoker for Embind when a page's CSP forbids `eval`/`new Function` |
+| `disk/` | the two-layer disk page (`web/`) with its bench reference and parity test (`tools/`); built into `dist/disk/` |
 | `LOG.md` | the record of steps, decisions and findings |
 
 ## Run
@@ -38,7 +39,7 @@ experiment is labelled as a playground extension.
 cd playground && npm ci              # @mujoco/mujoco 4.0.1, three 0.187.0 (pinned)
 bash tools/parity.sh                 # needs python3 with mujoco==4.0.1 (same version as the WASM build)
 bash tools/build.sh                  # -> playground/dist
-python3 -m http.server -d dist 8000  # open http://localhost:8000
+python3 -m http.server -d dist 8000  # playground: http://localhost:8000/   two-layer disk: http://localhost:8000/disk/
 ```
 
 ## Fidelity, as of the last parity run
