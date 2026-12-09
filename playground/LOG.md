@@ -345,6 +345,46 @@ Source: `playground/disk/`.
   for it. It now builds `dist/disk/`. This was checked from a fresh clone: every file is served, the
   page's self-check passes, and the first poke gives the bench's numbers.
 
+## 2026-12-09 · Probe: a disk made of the crawler's chains — how does a wobble spread?
+
+**Question (GN).** The disk's units (point masses joined by springy links) are not joined the way the
+crawler's blocks are (rigid segments joined at hinges driven by opponent pairs). What if chains of
+blocks are tied together into a disk, and one chain starts to wobble?
+
+**Body** (`experiments/chain_disk_probe.py`; exploratory, not pre-registered). Eight chains of five
+crawler blocks radiate from a fixed hub, each hinge driven by the bench's torque-motor opponent pair
+with a parallel joint spring (k = 0.6, the restoring element the canonical-block probes showed is
+needed). Neighbouring chains are tied block-to-block by passive viscoelastic ring links of stiffness
+k_ring and damping 0.6. The medium is the C0 water drag; gravity and contact are off.
+
+**One chain wobbles** (beam at 0.8 rad, 0.9 Hz). Each chain's wobble, relative to the driven chain,
+at ring distance 1 / 2 / 3 / 4, after 5 s, over 20 s:
+
+| ring links | neighbours passive | neighbours holding posture |
+|---|---|---|
+| none | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 |
+| k = 2 | 0.019 / 0.001 / 0 / 0 | 0.017 / 0.001 / 0 / 0 |
+| k = 20 | 0.081 / 0.013 / 0.003 / 0.001 | 0.070 / 0.011 / 0.002 / 0.001 |
+| k = 80 | 0.191 / 0.055 / 0.023 / 0.018 | 0.165 / 0.046 / 0.019 / 0.015 |
+
+- **Decremental, not a travelling wave.** The wobble spreads as an elastic drag that falls roughly
+  3–6× per chain. The nearest neighbour moves almost in step: within 3–33° at the drive frequency,
+  so no wave travels around the disk.
+- **Stiffer ties carry further.** Neighbours that actively hold their posture absorb a little more,
+  about 12–15%.
+- **What the links do to the driver.** In a neighbour, the motion is largest near the root at
+  k = 20, and spread along the chain at k = 80. The ring links also load the driven chain itself,
+  whose achieved bend is 0.03–0.12 rad (root to tip) against its 0.8 rad command.
+
+**Every chain wobbles, with random starting phases.** Does tying the chains together pull their
+rhythms into step? No. The coherence of the chains' phases stays at 0.14–0.16 from the first two
+seconds to the last, whether the chains are untied or tied with k = 20 or k = 80. The beams run
+open-loop, so mechanics can drag a neighbour's body, but cannot reset its rhythm. This is the S0b
+open problem again. A rhythm that spreads across the disk needs either entrainment through
+proprioception or a messaging channel between chains. In v3's terms that is the distinction between
+the decremental mechanical net and the non-decremental broadcast (IN); mechanics alone gives only
+the former.
+
 ## Publication
 
 - Live page: <https://claude.ai/artifact/PepmNmqmfnP6vyWuaAi3eD> (public).
