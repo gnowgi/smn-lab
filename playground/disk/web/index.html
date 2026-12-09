@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two-layer disk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a specimen under dark-field illumination — quiet, exact, nothing oversold.
+   IDEA: the microscope slide: one live two-layer disk, and beside it the bench's own flattened map of both faces.
+   PICTURE: the live MuJoCo disk, poked and watched as the wave spreads, large at the top.
+   COLOUR and TYPE: dark-field ink-blue; ectoderm amber, endoderm rose; the wave in cold white-cyan. Sora + Inter.
+   LAYOUT: stage left with controls on it, map and three numbers right; below, the body, the measurement it invites, the proof it is the bench. */
+:root{color-scheme:light dark;--bg:light-dark(#f2f1ee,#0c1117);--panel:light-dark(#fff,#151c24);--ink:light-dark(#121a22,#e6ebf0);
+  --mute:light-dark(#5a6570,#95a2ae);--line:light-dark(#dcdad4,#263240);--field:#070c14;--ecto:#e8a64a;--endo:#e0708c;--wave:#9fe9ff;--ok:#2f8f5b;--prov:#c99212}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.2vw,48px);font-weight:700;letter-spacing:-.02em}
+h2{font-size:clamp(24px,2.5vw,30px);font-weight:600}h3{font-size:17px;font-weight:600}
+.band{padding:clamp(22px,3vw,44px) max(4vw,16px)}.wrap{max-width:1320px;margin:0 auto}
+.lede{font-size:17px;color:var(--mute);max-width:70ch;margin:10px 0 0}.lede b{color:var(--ink);font-weight:600}
+.main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px}
+@media(max-width:980px){.main{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;border-radius:16px;overflow:hidden;background:radial-gradient(circle at 50% 45%,#13233a 0,var(--field) 70%);min-height:min(64vh,600px)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
+.bar{position:absolute;top:12px;left:12px;right:12px;z-index:5;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between}
+.grp{display:flex;gap:4px;padding:4px;border-radius:12px;background:rgba(5,10,18,.6);backdrop-filter:blur(6px)}
+.grp button{font:500 14px Inter,sans-serif;color:#e8f0f6;background:transparent;border:0;border-radius:9px;padding:0 12px;min-height:40px;cursor:pointer}
+.grp button[aria-pressed=true]{background:#fff;color:#0d1620}
+button:focus-visible{outline:2px solid var(--wave);outline-offset:2px}
+.hint{position:absolute;left:14px;bottom:10px;z-index:4;color:#cfe3ee;font-size:13px;max-width:calc(100% - 28px);text-shadow:0 1px 3px #000}
+.cap{margin:10px 2px 0;font-size:13.5px;color:var(--mute);border-left:3px solid var(--prov);padding-left:10px}.cap b{color:var(--ink);font-weight:600}
+.legend{position:absolute;left:14px;top:66px;z-index:4;color:#cfe3ee;font-size:12.5px;display:grid;gap:4px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card p{margin:6px 0 0;color:var(--mute);font-size:14px}
+.fig{position:relative;height:260px;margin-top:8px}.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.num{border-top:2px solid var(--line);padding-top:8px}
+.num b{display:block;font:600 clamp(19px,1.9vw,26px) Sora,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.num span{font-size:13px;color:var(--mute)}.num small{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}
+aside{display:flex;flex-direction:column;gap:14px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:16px}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+.cols p,.note{color:var(--mute);margin:6px 0 0}.note{font-size:14px;max-width:84ch}
+ul.q{margin:10px 0 0;padding-left:20px;color:var(--mute)}ul.q li{margin:6px 0}ul.q b{color:var(--ink);font-weight:600}
+table{border-collapse:collapse;width:100%;margin-top:12px;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mute);font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}code{font-size:.9em;overflow-wrap:anywhere}footer{color:var(--mute);font-size:13px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.legend{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>A two-layer disk, built from one viscoelastic unit</h1>
+  <p class="lede"><b>The simplest Hydra-like body on the SMN bench:</b> two sheets, an outer face (ectoderm) and an inner face (endoderm), joined only where they fold into each other at the rim. Every link is the same pull-only unit, a contractile element with a spring and a damper. Poke the outer face and watch the disturbance travel. This is the bench's own model, running live in your browser.</p>
+</div></header>
+
+<section class="band" style="padding-top:0"><div class="wrap main">
+  <div><div class="stage" id="stage">
+    <canvas id="cv"></canvas>
+    <div class="bar">
+      <div class="grp" role="group" aria-label="What the disk does">
+        <button id="m-poke" aria-pressed="true">Poke</button>
+        <button id="m-babble" aria-pressed="false">Babble</button>
+      </div>
+      <div class="grp" role="group" aria-label="Rim fold">
+        <button id="f-intact" aria-pressed="true">Rim fold intact</button>
+        <button id="f-cut" aria-pressed="false">Rim fold cut</button>
+      </div>
+      <div class="grp" role="group" aria-label="Playback">
+        <button id="s-slow" aria-pressed="true" title="a quarter of real time">×¼</button>
+        <button id="s-real" aria-pressed="false">×1</button>
+      </div>
+    </div>
+    <div class="legend" aria-hidden="true"><span><i style="background:var(--ecto)"></i>outer face (ectoderm)</span><span><i style="background:var(--endo)"></i>inner face (endoderm)</span><span><i style="background:var(--wave)"></i>moving now</span></div>
+    <p class="hint" id="hint">Click a point on the outer face to poke it: a 12 N push for 40 ms. Drag to turn the disk, scroll to zoom.</p>
+  </div>
+  <p class="cap"><b>Two-layer disk · experiments/disk_perturbation_propagation.py.</b> Provisional on the bench ledger: run and reproduced, not yet independently audited. 64 point masses and 120 viscoelastic links (112 within the faces, 8 across the rim fold), in an overdamped medium, with no gravity, no contact and no tentacles.</p></div>
+
+  <aside>
+    <div class="card">
+      <h3>Both faces, flattened</h3>
+      <p>The same disk laid out as on the bench's figure, outer face on the left and inner face on the right. Each point's colour is how much it has moved since the poke.</p>
+      <div class="fig"><canvas id="map"></canvas></div>
+    </div>
+    <div class="card">
+      <h3 id="numTitle">What the last poke did</h3>
+      <div class="nums">
+        <div class="num"><span>reached the inner face</span><b id="n-trans">–</b><small id="r-trans"></small></div>
+        <div class="num"><span>inner rim against inner centre</span><b id="n-rim">–</b><small id="r-rim"></small></div>
+        <div class="num"><span>peak at the touch → peak at the inner rim</span><b id="n-ttp">–</b><small id="r-ttp"></small></div>
+      </div>
+    </div>
+  </aside>
+</div></section>
+
+<section class="band" style="padding-top:6px"><div class="wrap">
+  <h2>What the poke shows</h2>
+  <div class="cols">
+    <div><h3>The rim is the only door</h3><p>Between the two faces lies the mesoglea, and in this model it carries messages but no mechanical links. A push on the skin can reach the gut lining by one route only: across the outer sheet to the rim, around the fold, and inward. Cut the fold and the inner face feels essentially nothing.</p></div>
+    <div><h3>It arrives weak, rim-first and late</h3><p>Through an intact fold, well under one percent of the motion crosses over. It enters at the inner rim and fades toward the centre, and it peaks about a quarter of a second after the touch. The gut is mechanically shielded from what happens to the skin.</p></div>
+    <div><h3>Nothing is computing this</h3><p>No controller routes the disturbance. The shape of its spread is set by the body: which units are joined to which, how stiff and how lossy they are, and what medium they sit in. Change those, and the spread changes.</p></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:6px"><div class="wrap">
+  <h2>Where measurement could enter</h2>
+  <p class="note">Every mechanical number in this disk is a uniform placeholder. Each of the following is a question a measurement of real tissue could answer, and each would change what the bench predicts.</p>
+  <ul class="q">
+    <li><b>A stiffness profile instead of one stiffness.</b> Every link has the same stiffness (20 N/m). A measured profile, radial on the disk or along the body column of a polyp, could replace it. The bench could then ask whether the profile reshapes how disturbances spread and where they cross. The question is suggested by work showing that differential stiffness of the body column bears on how Hydra moves (<i>J Exp Biol</i>, 2020).</li>
+    <li><b>Viscoelastic loss, not a single damper.</b> Each link is one spring and one damper in parallel (0.6 N·s/m), with a single relaxation time. Tissue and mesoglea respond differently at different rates. A measured frequency-dependent response would tell us whether the rim-first, late arrival survives.</li>
+    <li><b>The mesoglea as a mechanical layer.</b> Here the mesoglea transmits no force, which is why the rim is the only door. A measured mesoglea stiffness would add a second bridge between the faces. The model then predicts exactly how much of the inner face's shielding is lost, and that is testable.</li>
+  </ul>
+</div></section>
+
+<section class="band" style="padding-top:6px"><div class="wrap">
+  <h2>Is this really the bench?</h2>
+  <p class="note">The disk is the MJCF that smn-lab's own builder produces (<code>smn_lab.lattice._lattice_mjcf</code>, at commit <code id="sha"></code>). The poke follows the bench's protocol step by step. Poking the same point in the Python bench and on this page gives each of the 64 points the same response.</p>
+  <div class="scroll"><table class="stack" id="par"><thead><tr><th>Quantity</th><th>Python bench (MuJoCo 3.9.0 and 4.0.1)</th><th>This page</th></tr></thead><tbody></tbody></table></div>
+  <p class="note">What this page does not show: tentacles; the messaging net across the mesoglea that would let the gut know about a touch without being moved by it (the next experiment); gravity, contact with a substrate, or any claim about real Hydra. "Babble" drives every unit with independent random pulls, as the bench does when it recovers the disk's self-model. It is exploration, not behaviour.</p>
+</div></section>
+
+<footer class="band" style="padding-top:0"><div class="wrap">smn-lab · Nagarjuna &amp; Karnam · github.com/gnowgi/smn-lab · physics by MuJoCo (WebAssembly build)</div></footer>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

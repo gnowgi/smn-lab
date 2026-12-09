@@ -310,6 +310,37 @@ evidence and where it lives, and a suggested revision. The eight items:
 7. Terrain shapes the wobble, not the rhythm.
 8. The Eq. 14 raw-count clause, carried from the ledger, and touch values.
 
+## 2026-12-09 · The two-layer disk, for a conversation with a Hydra biomechanist
+
+For GN's meeting with Prof. Shivprasad Patil (IISER Pune physics; AFM nanomechanics, viscoelasticity
+of single macromolecules, Hydra biomechanics), a focused page shows the bench's **two-layer disk**
+(no tentacles) live. It is published as its own private artifact, so the public playground was not
+changed the night before the meeting: <https://claude.ai/artifact/U1cYf51V3SWnFyGcC63GaD>.
+Source: `playground/disk/`.
+
+- **Model.** The MJCF from `smn_lab.lattice._lattice_mjcf`, shipped verbatim. It has 64 point
+  masses in two faces and 120 viscoelastic links (spring + damper, pull-only contractile unit):
+  112 within the faces and 8 across the rim fold. The mesoglea carries no mechanical link. The
+  medium is overdamped, with no gravity, no contact and no tentacles.
+- **Poke.** The protocol of `disk_perturbation_propagation.pulse`, step by step: 12 N for 40 ms out
+  of plane, a 1.2 s window, and the response integrated as speed per node.
+- **Babble.** The OU drive of `diploblast_disk_self_model.py`, with the same parameters; JS
+  random numbers, so not seed-identical.
+- **Parity.** At the bench's reference poke (outer face, ring 2, spoke 0), every node's integrated
+  response is identical to the Python bench, with the fold intact and with it cut. The page reruns
+  that check itself on load.
+- **The bench's published numbers, reproduced on MuJoCo 3.9.0 and 4.0.1:**
+  - transmission to the inner face: 0.60% with the fold intact, 0.01% with it cut;
+  - inner rim against inner centre: 55×;
+  - time to peak: 129 ms at the touch, 379 ms at the inner rim.
+- **"Where measurement could enter"** names three uniform placeholders as open questions: the link
+  stiffness (20 N/m), a single-relaxation damper (0.6), and a mechanically absent mesoglea. Each is a
+  place where measured tissue mechanics would change the bench's predictions. No claim about real
+  Hydra is made.
+- **Not shown:** tentacles; the IN messaging net across the mesoglea; gravity; contact; any claim
+  about real Hydra.
+- **Limitation.** The page has no 2-D fallback: without WebGL it shows the error.
+
 ## Publication
 
 - Live page: <https://claude.ai/artifact/PepmNmqmfnP6vyWuaAi3eD> (public).
