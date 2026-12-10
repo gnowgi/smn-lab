@@ -44,9 +44,9 @@ schema generates both the simulation and the figures.
 
 ## Install & run
 
-**Prerequisites:** Python 3.10+ (tested on 3.12) and `git`; Linux, macOS, or
-Windows. MuJoCo, NumPy, and Matplotlib are the only dependencies — `pip` installs
-them below (no separate MuJoCo binary or license needed).
+**Prerequisites:** Python 3.12 and `git`; Linux, macOS, or Windows. The core bench
+needs only MuJoCo, NumPy, and Matplotlib; the lock file below also installs the lab
+interface and the docs build (no separate MuJoCo binary or license needed).
 
 ```bash
 # 1. get the code
@@ -54,11 +54,28 @@ git clone https://github.com/gnowgi/smn-lab.git
 cd smn-lab
 
 # 2. environment + dependencies
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
+python3.12 -m venv .venv
+.venv/bin/pip install -r requirements-lock.txt
 
 # 3. run the minimal crawler
 cd experiments && ../.venv/bin/python c0_crawler.py
+```
+
+### Environment
+
+The repository uses **one** virtual environment, `.venv` at the repository root, created as
+in step 2 above. `requirements-lock.txt` pins every package, and **MuJoCo is pinned to 3.9.0**,
+the engine the recorded results were produced with. Do not upgrade it in `.venv`.
+
+- Run experiments from `experiments/` as `../.venv/bin/python <script>.py`.
+- If a system upgrade breaks `.venv`, delete it and recreate it from the lock file.
+- The playground's browser engine is MuJoCo 4.0.1. To regenerate its published parity numbers,
+  use a separate environment outside the repository, because contact runs deviate more on 3.9.0:
+
+```bash
+python3 -m venv ~/.venvs/smn-parity
+~/.venvs/smn-parity/bin/pip install mujoco==4.0.1 numpy matplotlib
+PYTHON=~/.venvs/smn-parity/bin/python bash playground/tools/parity.sh
 ```
 
 ## The experiments
@@ -134,7 +151,6 @@ A simple Streamlit window so you — or a reviewer — can see the bench as **th
 in action**: pick an experiment, watch its actual MuJoCo world, and inspect the
 graphs, computed results, and documentation side by side.
 ```bash
-.venv/bin/pip install -r requirements-ui.txt    # one extra dependency: streamlit
 .venv/bin/streamlit run app.py
 ```
 A GL backend renders the world; the core bench does not need streamlit. More
