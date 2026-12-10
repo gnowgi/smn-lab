@@ -385,6 +385,100 @@ proprioception or a messaging channel between chains. In v3's terms that is the 
 the decremental mechanical net and the non-decremental broadcast (IN); mechanics alone gives only
 the former.
 
+## 2026-12-10 · Exploration: closed bodies from the crawler's own blocks
+
+GN's question: can chains of the *same* CAZ blocks used in the chained crawlers be linked into a ring, a
+disk, a sheet or a sphere? He framed it as exploration rather than experiment: which conditions give which
+results. Tendon-like links between blocks are acceptable. Nothing here is pre-registered.
+
+- Code: `smn_lab/caz_tendon.py` (builder) and `experiments/explore_closed_bodies.py` (the probe, about
+  2 minutes).
+- Outputs: `samples/explore_closed_bodies/summary.json` and `figures/explore_closed_bodies.png`.
+- Engine: MuJoCo 3.9.0.
+
+**Why the block needs a tendon form.** In the crawler, the block is a hinge driven by two opposed
+pull-only torque motors. A torque motor needs a joint to act on. Closing a loop in MuJoCo uses an
+equality constraint (`connect`) rather than a joint, so the closing junction gives a torque motor nothing
+to drive. Every junction here therefore carries the same block in tendon form:
+
+- a pin: a hinge for tree junctions, `connect` for closures;
+- left and right pull-only tendons over a pulley of radius W at the pin, each with a pull-only motor
+  (0..5 N) and a pull-only spring (960 N/m);
+- afferents read from the two segments' own frames: relative yaw and relative yaw rate. A closure
+  junction is read the same way as a hinge.
+
+An earlier version used straight tendons without the pulley. It failed: as the junction bends, the
+contracting side gains leverage and the stretched side loses it, so at full pull the junction snaps
+through to its limit.
+
+**A · Calibration against the crawler block.** At full one-sided pull, the static bend is 0.25 rad,
+against 0.21 rad for the torque block. The equivalent stiffness is therefore 0.5 rather than
+0.6 N·m/rad. The babble self-model of an 8-block chain recovers the chain equally well in both forms:
+neighbour accuracy 0.95 for each (3 seeds, same protocol as `self_model_topology`).
+
+**B · The same 12 blocks, open and closed.** The babble self-model reads the ring as a ring: every
+junction's strongest co-mover is a ring neighbour (1.00, neighbours counted modulo 12). The gain falls
+with hops much as it does in the open chain. Closing the loop adds the one missing edge and changes
+little else locally.
+
+**C · Rhythm on a ring.** The messaging beam is wrapped so that the last junction talks to the first.
+
+| condition | achieved bend RMS (rad) | spin (°/s) | net translation (mm/s) |
+|---|---|---|---|
+| open chain (ring rest shape), crawler beam, lag 1.2 | 0.103 | −7.0 | 0.76 |
+| ring, lag 0 (all junctions in phase) | 0.001 | 0.0 | 0.00 |
+| ring, lag 2π/12 (one wave around) | 0.008 | −0.07 | 0.01 |
+| ring, lag 4π/12 (two waves) | 0.071 | −9.2 | 0.19 |
+| ring, lag 6π/12 (three waves) | 0.118 | −5.2 | 0.43 |
+| ring, lag 1.2 (inconsistent with closure) | 0.071 | −9.2 | 0.17 |
+
+- **The closure filters modes.** A pinned ring of N blocks has N junction angles but only N − 3 shape
+  freedoms. The total turning is fixed (2π), and so is the closing point. Bending patterns with zero
+  or one wave around the ring are therefore blocked by mechanics alone: commanded at full amplitude,
+  they produce almost no bend (0.001–0.008 rad). Two or more waves pass.
+- **A ring wave turns rather than crawls.** A bend wave travelling around a closed ring spins the
+  ring (5–9°/s) with very little net translation. The open chain in the same curved rest shape crawls
+  and circles.
+- **The messaging net is closed too.** A wrapped beam can hold only a total twist of 2πm. The
+  inconsistent lag of 1.2 settled to 1.022 rad, the realized lag of the two-wave pattern (4π/12 = 1.047
+  commanded), and the run is numerically identical to the commanded two-wave run. This rounding is
+  done by the messaging layer, not the mechanics: a closed IN constrains which rhythms exist.
+
+**D · A spoked disk of blocks.** The disk has 8 spokes of 4 blocks on a fixed hub. Each spoke's first
+block is pinned to the hub by a junction block. Rungs, which are contractile pull-only tendons, tie
+block i of each spoke to block i of the next. Spoke 0 runs the crawler's beam. The table gives the
+wobble at ring distance 1 / 2 / 3 / 4 as a fraction of the driven spoke:
+
+| rungs | neighbours passive | neighbours holding posture |
+|---|---|---|
+| none | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 |
+| passive (k = 200 N/m) | 0.146 / 0.073 / 0.041 / 0.030 | 0.130 / 0.062 / 0.033 / 0.023 |
+| tonic (k = 200, 1.5 N held) | 0.163 / 0.087 / 0.051 / 0.038 | 0.143 / 0.072 / 0.040 / 0.029 |
+
+- **The wobble spreads decrementally, as in the 9 Dec probe.** Rungs that carry a steady tone
+  transmit more: a slack pull-only rung transmits only when it is stretched, and a tensed rung
+  transmits both ways. Neighbours that hold their posture absorb more.
+- **Babble self-model of the whole disk.** With junctions only as zones, the strongest co-mover of
+  0.94–1.00 of junctions is a junction sharing a block. Almost always it lies in the junction's own
+  spoke.
+- **Rungs as zones.** When the rungs also babble as zones of their own, a different neighbourhood
+  appears. A rung's strongest co-mover is almost never a zone that shares its block (0.04). It is the
+  parallel rung across the same gap, one level in or out. Scored against the sheet's own key (zones
+  that bound a common cell), the rungs come out at 0.99 and the whole body at 0.94. Once the links are
+  active, the self-model reads the disk as a sheet of cells rather than as a bundle of chains.
+
+**What this suggests, still exploratory.**
+
+- The same block builds closed bodies. The ring and the spoked disk are stable at dt = 2 ms in every
+  condition tried, and the self-model recovers their topology. For a sheet, that topology is its
+  cells.
+- Closure is itself a variable. It removes freedoms and filters rhythms, both in the mechanics and in
+  the messaging net.
+- Still open:
+  - a folding sheet, tube or sphere, which needs pitch and roll pins (v3's "configure DOF" move);
+  - gravity and ground for closed bodies;
+  - the canonical Hill block, rather than this simplified tendon form, at the junctions.
+
 ## Publication
 
 - Live page: <https://claude.ai/artifact/PepmNmqmfnP6vyWuaAi3eD> (public).

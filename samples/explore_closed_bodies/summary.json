@@ -1,0 +1,184 @@
+{
+ "engine": "3.9.0",
+ "A": {
+  "static_bend_full_pull_rad": 0.2504098383279203,
+  "torque_block_static_bend_rad": 0.20833333333333334,
+  "tendon_chain8_neighbour": 0.9523809523809524,
+  "tendon_chain8_hop_curve": [
+   0.17946650272813006,
+   0.08648210275532121,
+   0.05836324031561102,
+   0.044354549142330085
+  ],
+  "torque_chain8_neighbour": 0.9523809523809524
+ },
+ "B": {
+  "open": {
+   "junctions": 11,
+   "neighbour": 1.0,
+   "hop_curve": [
+    0.1828361957273319,
+    0.07470702385139853,
+    0.03432485145791148,
+    0.03541849149600002,
+    0.026415723212859538,
+    0.03391722574413785
+   ],
+   "rms_rel_rate": 0.8292656044474139,
+   "stable": true
+  },
+  "closed": {
+   "junctions": 12,
+   "neighbour": 1.0,
+   "hop_curve": [
+    0.18252468635735455,
+    0.07830700334076629,
+    0.02435450009511043,
+    0.027915527565166992,
+    0.027663120532335574,
+    0.03870001265456475
+   ],
+   "rms_rel_rate": 0.8633281774156482,
+   "stable": true
+  }
+ },
+ "C": {
+  "open_chain_crawler_beam": {
+   "stable": true,
+   "speed_mm_s": 0.7602974651968528,
+   "path_mm_s": 3.246000774045146,
+   "spin_deg_s": -6.984286642054494,
+   "bend_rms_rad": 0.10267926462826736,
+   "realized_lag_rad": 1.2311839878670274
+  },
+  "closed_lag_0": {
+   "stable": true,
+   "speed_mm_s": 0.00010073917066441898,
+   "path_mm_s": 0.6303367161321097,
+   "spin_deg_s": 0.0001064230430470233,
+   "bend_rms_rad": 0.0009877248484351365,
+   "realized_lag_rad": -0.0035281528405025,
+   "commanded_lag_rad": 0.0
+  },
+  "closed_lag_2pi_over_n": {
+   "stable": true,
+   "speed_mm_s": 0.006636363290571483,
+   "path_mm_s": 0.6337400011266515,
+   "spin_deg_s": -0.06763124980504678,
+   "bend_rms_rad": 0.007717372610206573,
+   "realized_lag_rad": 1.559501670251909,
+   "commanded_lag_rad": 0.5235987755982988
+  },
+  "closed_lag_4pi_over_n": {
+   "stable": true,
+   "speed_mm_s": 0.19056726578956684,
+   "path_mm_s": 0.8430097747290771,
+   "spin_deg_s": -9.24058195430475,
+   "bend_rms_rad": 0.07105386888724995,
+   "realized_lag_rad": 1.0218480845513787,
+   "commanded_lag_rad": 1.0471975511965976
+  },
+  "closed_lag_6pi_over_n": {
+   "stable": true,
+   "speed_mm_s": 0.4280043382807193,
+   "path_mm_s": 1.5760123633188696,
+   "spin_deg_s": -5.204069859232977,
+   "bend_rms_rad": 0.11824205081068073,
+   "realized_lag_rad": 1.555168513431112,
+   "commanded_lag_rad": 1.5707963267948966
+  },
+  "closed_lag_1.2_inconsistent": {
+   "stable": true,
+   "speed_mm_s": 0.17468302664717641,
+   "path_mm_s": 0.8419374126235797,
+   "spin_deg_s": -9.240345454275033,
+   "bend_rms_rad": 0.07105137592525833,
+   "realized_lag_rad": 1.021863982028356,
+   "commanded_lag_rad": 1.2
+  }
+ },
+ "D": {
+  "propagation": {
+   "none_passive": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "none_holding": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "passive_passive": [
+    1.0,
+    0.14612827689640043,
+    0.07280829936938313,
+    0.040952463059095126,
+    0.030143271987798554
+   ],
+   "passive_holding": [
+    1.0,
+    0.13013772682850797,
+    0.06198713795831365,
+    0.03285291231037797,
+    0.022895550105899574
+   ],
+   "tonic_passive": [
+    1.0,
+    0.16264279459586045,
+    0.08674193890326025,
+    0.0510581164446808,
+    0.03839860665779009
+   ],
+   "tonic_holding": [
+    1.0,
+    0.14263971421479313,
+    0.07209244674169424,
+    0.04002700603450576,
+    0.028845265932209676
+   ]
+  },
+  "self_model": {
+   "none": {
+    "neighbour": 0.9375,
+    "neighbour_segment_or_cell": 0.9375,
+    "neighbour_rung_zones_segment_or_cell": null,
+    "neighbour_junction_zones": 0.9375,
+    "neighbour_rung_zones": null,
+    "junction_partner_in_own_spoke": 0.96875,
+    "stable": true
+   },
+   "passive": {
+    "neighbour": 1.0,
+    "neighbour_segment_or_cell": 1.0,
+    "neighbour_rung_zones_segment_or_cell": null,
+    "neighbour_junction_zones": 1.0,
+    "neighbour_rung_zones": null,
+    "junction_partner_in_own_spoke": 1.0,
+    "stable": true
+   },
+   "tonic": {
+    "neighbour": 0.9895833333333334,
+    "neighbour_segment_or_cell": 0.9895833333333334,
+    "neighbour_rung_zones_segment_or_cell": null,
+    "neighbour_junction_zones": 0.9895833333333334,
+    "neighbour_rung_zones": null,
+    "junction_partner_in_own_spoke": 0.9895833333333334,
+    "stable": true
+   },
+   "passive_rung_zones": {
+    "neighbour": 0.4635416666666667,
+    "neighbour_segment_or_cell": 0.9375,
+    "neighbour_rung_zones_segment_or_cell": 0.9895833333333334,
+    "neighbour_junction_zones": 0.8854166666666666,
+    "neighbour_rung_zones": 0.041666666666666664,
+    "junction_partner_in_own_spoke": 0.7083333333333334,
+    "stable": true
+   }
+  }
+ }
+}
