@@ -479,6 +479,57 @@ wobble at ring distance 1 / 2 / 3 / 4 as a fraction of the driven spoke:
   - gravity and ground for closed bodies;
   - the canonical Hill block, rather than this simplified tendon form, at the junctions.
 
+## 2026-12-10 · Pages: a morphology switcher, and a live page for the closed bodies
+
+GN asked for the demo to switch between morphologies from the landing page.
+
+**Switcher.** Every page now opens with a "Bodies" bar linking all three pages:
+
+- `/`: crawlers and medusa in two habitats;
+- `/disk/`: the two-layer disk;
+- `/closed/`: the ring and the spoked disk.
+
+The links are relative, so they work in a local build (`tools/build.sh`, then
+`python3 -m http.server -d dist 8000`).
+
+**Closed-bodies page** (`closed/`). It is a live MuJoCo page for the exploratory bodies above:
+
+- the 12-block ring;
+- the same blocks with the loop left open;
+- the 8 × 4 spoked disk with rungs absent, slack or toned.
+
+Drivers: ring waves 0–3, the crawler's lag, one spoke wobbling with the other spokes limp or holding,
+and babble. Throughout, the page labels itself exploratory and off the ledger.
+
+Files:
+
+- `closed/tools/ref_closed.py` builds the bodies with `smn_lab.caz_tendon`, unchanged. It writes
+  `closed/web/closed.json`, holding the MJCF, the names, three reference traces and the probe's results.
+- `closed/web/closed.js` ports `caz_tendon.Sim` and the probe's drivers.
+
+Parity, checked in Node with `closed/tools/parity_closed.mjs` and again by the page itself on load,
+comparing every junction angle every 0.1 s for 3 s:
+
+| run | engines | largest difference |
+|---|---|---|
+| ring, 2 waves | browser MuJoCo 4.0.1 vs Python 3.9.0 | 4.9e-15 rad |
+| open chain, crawler beam | browser MuJoCo 4.0.1 vs Python 3.9.0 | 2.2e-15 rad |
+| spoked disk, toned rungs, others holding | browser MuJoCo 4.0.1 vs Python 3.9.0 | 1.6e-8 rad |
+
+Live readings match the probe after warm-up:
+
+- ring, 2 waves: bend 0.071 rad and spin −9.2°/s;
+- open chain: bend 0.101 rad and spin −7.1°/s;
+- disk, toned rungs: nearest-spoke ratio 0.150 against Python's 0.163, and opposite spoke 0.037
+  against 0.038.
+
+A bug was fixed before these checks. The page's spin read-out first averaged the raw segment yaws,
+which jump whenever one segment crosses ±π. It now unwraps along the body before averaging, as the
+probe does.
+
+Not yet on the public artifact. Publishing would put `disk/` and `closed/` inside the public playground,
+and that needs GN's go-ahead.
+
 ## Publication
 
 - Live page: <https://claude.ai/artifact/PepmNmqmfnP6vyWuaAi3eD> (public).

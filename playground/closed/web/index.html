@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Closed bodies from one block</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the bench notebook, exploratory and saying so — calm, exact, nothing oversold.
+   IDEA: the same crawler block, closed on itself: a ring, then a disk of spokes tied by tendons.
+   PICTURE: the live MuJoCo body in a shallow tank, seen from above, muscles lit as they pull.
+   COLOUR and TYPE: pond teal water; segments slate-blue; left pulls bench red, right pulls bench blue; rungs amber. Sora + Inter.
+   LAYOUT: tank left with its controls; right, what the body is doing now against the Python run; below, what closure does. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f1ec,#0f1416);--panel:light-dark(#fff,#172024);--ink:light-dark(#14201f,#e6ecea);
+  --mute:light-dark(#5b6967,#97a6a3);--line:light-dark(#dcd8cf,#2a3639);--field:#06262d;--musR:#e0574d;--musL:#4f86ee;--rung:#e8a64a;--wave:#9fe9ff;--ok:#2f8f5b;--prov:#c99212;--expl:#8a6bd1}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.2vw,48px);font-weight:700;letter-spacing:-.02em}
+h2{font-size:clamp(24px,2.5vw,30px);font-weight:600}h3{font-size:17px;font-weight:600}
+.band{padding:clamp(22px,3vw,44px) max(4vw,16px)}.wrap{max-width:1320px;margin:0 auto}
+.lede{font-size:17px;color:var(--mute);max-width:70ch;margin:10px 0 0}.lede b{color:var(--ink);font-weight:600}
+.main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px}
+@media(max-width:980px){.main{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;border-radius:16px;overflow:hidden;background:radial-gradient(circle at 50% 45%,#13233a 0,var(--field) 70%);min-height:min(64vh,600px)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
+.bar{position:absolute;top:12px;left:12px;right:12px;z-index:5;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between}
+.grp{display:flex;gap:4px;padding:4px;border-radius:12px;background:rgba(5,10,18,.6);backdrop-filter:blur(6px)}
+.grp button{font:500 14px Inter,sans-serif;color:#e8f0f6;background:transparent;border:0;border-radius:9px;padding:0 12px;min-height:40px;cursor:pointer}
+.grp button[aria-pressed=true]{background:#fff;color:#0d1620}
+button:focus-visible{outline:2px solid var(--wave);outline-offset:2px}
+.hint{position:absolute;left:14px;bottom:10px;z-index:4;color:#cfe3ee;font-size:13px;max-width:calc(100% - 28px);text-shadow:0 1px 3px #000}
+.cap{margin:10px 2px 0;font-size:13.5px;color:var(--mute);border-left:3px solid var(--prov);padding-left:10px}.cap b{color:var(--ink);font-weight:600}
+.legend{position:absolute;left:14px;top:66px;z-index:4;color:#cfe3ee;font-size:12.5px;display:grid;gap:4px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card p{margin:6px 0 0;color:var(--mute);font-size:14px}
+.fig{position:relative;height:260px;margin-top:8px}.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.num{border-top:2px solid var(--line);padding-top:8px}
+.num b{display:block;font:600 clamp(19px,1.9vw,26px) Sora,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.num span{font-size:13px;color:var(--mute)}.num small{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}
+aside{display:flex;flex-direction:column;gap:14px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:16px}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+.cols p,.note{color:var(--mute);margin:6px 0 0}.note{font-size:14px;max-width:84ch}
+ul.q{margin:10px 0 0;padding-left:20px;color:var(--mute)}ul.q li{margin:6px 0}ul.q b{color:var(--ink);font-weight:600}
+table{border-collapse:collapse;width:100%;margin-top:12px;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mute);font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}code{font-size:.9em;overflow-wrap:anywhere}footer{color:var(--mute);font-size:13px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.legend{display:none}}
+nav.morph{position:sticky;top:0;z-index:20;padding:0 max(4vw,16px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav.morph .wrap{display:flex;gap:6px 14px;align-items:center;flex-wrap:wrap;padding:10px 0;font-size:14px}
+nav.morph .lab{color:var(--mute);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+nav.morph a{color:var(--ink);text-decoration:none;padding:4px 12px;border-radius:999px;border:1px solid var(--line)}
+nav.morph a:hover{border-color:var(--mute)}
+nav.morph a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav.morph .note{color:var(--mute);font-size:12px;margin-left:auto}
+.stage{background:radial-gradient(circle at 50% 40%,#0e4450 0,var(--field) 72%)}
+.grp.sub{display:none}.grp.sub.on{display:flex}
+.cap{border-left-color:var(--expl)}
+.legend{top:auto;bottom:50px}
+.tag{display:inline-block;font:600 11px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--expl);border:1px solid var(--expl);border-radius:999px;padding:2px 8px;margin-bottom:10px}
+</style>
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<nav class="morph" aria-label="Morphologies"><div class="wrap"><span class="lab">Bodies</span><a href="../">Crawlers &amp; medusa · two habitats</a><a href="../disk/">Two-layer disk</a><a href="../closed/" aria-current="page">Ring &amp; spoked disk</a><span class="note">one block, many bodies</span></div></nav>
+<header class="band"><div class="wrap">
+  <span class="tag">Exploration · not an experiment</span>
+  <h1>Closed bodies from the crawler's own block</h1>
+  <p class="lede"><b>The same block that makes the crawlers, joined end to end until the chain closes on itself.</b> First a ring of twelve blocks; then eight chains of four blocks on a hub, tied side to side by tendons into a disk. Every junction, including the one that closes the loop, carries the same unit: a pin, a pair of opposed pull-only muscles over a pulley, and their elastic tendons. This runs live in your browser on MuJoCo.</p>
+</div></header>
+
+<section class="band" style="padding-top:0"><div class="wrap main">
+  <div><div class="stage" id="stage">
+    <canvas id="cv"></canvas>
+    <div class="bar">
+      <div class="grp" role="group" aria-label="Body">
+        <button id="b-ring" aria-pressed="true">Ring</button>
+        <button id="b-open" aria-pressed="false">Same blocks, open</button>
+        <button id="b-disk" aria-pressed="false">Spoked disk</button>
+      </div>
+      <div class="grp" role="group" aria-label="Playback">
+        <button id="s-real" aria-pressed="true">×1</button>
+        <button id="s-fast" aria-pressed="false" title="four times real time">×4</button>
+      </div>
+      <div class="grp sub" id="g-ring" role="group" aria-label="Ring drive">
+        <button data-w="0" aria-pressed="false">0 waves</button>
+        <button data-w="1" aria-pressed="false">1 wave</button>
+        <button data-w="2" aria-pressed="true">2 waves</button>
+        <button data-w="3" aria-pressed="false">3 waves</button>
+        <button data-w="x" aria-pressed="false" title="the crawler's lag, 1.2 rad per junction">Crawler's lag</button>
+        <button data-w="b" aria-pressed="false">Babble</button>
+      </div>
+      <div class="grp sub" id="g-open" role="group" aria-label="Open drive">
+        <button data-o="beam" aria-pressed="true">Crawler beam</button>
+        <button data-o="b" aria-pressed="false">Babble</button>
+      </div>
+      <div class="grp sub" id="g-disk" role="group" aria-label="Disk drive">
+        <button data-d="spoke" aria-pressed="true">One spoke wobbles</button>
+        <button data-d="b" aria-pressed="false">Babble</button>
+      </div>
+      <div class="grp sub" id="g-rung" role="group" aria-label="Rungs between spokes">
+        <button data-r="none" aria-pressed="false">No rungs</button>
+        <button data-r="passive" aria-pressed="false">Rungs slack</button>
+        <button data-r="tonic" aria-pressed="true">Rungs toned</button>
+      </div>
+      <div class="grp sub" id="g-nb" role="group" aria-label="Other spokes">
+        <button data-n="passive" aria-pressed="true">Others limp</button>
+        <button data-n="holding" aria-pressed="false">Others hold posture</button>
+      </div>
+    </div>
+    <div class="legend" aria-hidden="true"><span><i style="background:var(--musR)"></i>left muscle pulling</span><span><i style="background:var(--musL)"></i>right muscle pulling</span><span id="lg-rung"><i style="background:var(--rung)"></i>rung tendon (brighter: more tension)</span></div>
+    <p class="hint" id="hint"></p>
+  </div>
+  <p class="cap"><b>Exploratory · experiments/explore_closed_bodies.py with smn_lab/caz_tendon.py.</b> Not pre-registered and not on the bench ledger. The block in tendon form, calibrated to the crawler's (static bend at full pull 0.25 rad against 0.21). Water drag as in the crawler's aquarium; planar, no gravity, no contact.</p></div>
+
+  <aside>
+    <div class="card">
+      <h3 id="numTitle">What the body is doing now</h3>
+      <p id="numNote">Averaged over the last four seconds.</p>
+      <div class="nums">
+        <div class="num"><span>bend, RMS over junctions</span><b id="n-bend">–</b><small id="r-bend"></small></div>
+        <div class="num"><span id="l-spin">spin</span><b id="n-spin">–</b><small id="r-spin"></small></div>
+        <div class="num"><span id="l-drift">net drift</span><b id="n-drift">–</b><small id="r-drift"></small></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3 id="figTitle">Junction bends around the ring</h3>
+      <p id="figNote">Each bar is one junction's bend now; the closing junction is outlined.</p>
+      <div class="fig"><canvas id="fig"></canvas></div>
+    </div>
+  </aside>
+</div></section>
+
+<section class="band" style="padding-top:6px"><div class="wrap">
+  <h2>What closing the loop does</h2>
+  <div class="cols">
+    <div><h3>It removes freedoms</h3><p>A ring of twelve pinned blocks has twelve junctions but only nine ways to change shape: the total turning is fixed at one full circle, and the chain must meet itself. So the patterns with no wave or one wave around the ring are blocked by mechanics alone. Command them at full strength and the ring barely moves; from two waves up, the ring bends freely.</p></div>
+    <div><h3>A ring wave turns the ring</h3><p>A bend wave that runs around a closed ring makes the whole ring rotate, with little net travel. The same twelve blocks left open, in the same curved resting shape, crawl and circle. Closure changes what a rhythm does to the body.</p></div>
+    <div><h3>The messaging net closes too</h3><p>When the junctions' rhythm messages also wrap around, the net can hold only a whole number of waves. Given the crawler's lag of 1.2 rad per junction, it settles at two waves (1.05 rad). Try "Crawler's lag": it ends up doing exactly what "2 waves" does.</p></div>
+  </div>
+  <div class="cols">
+    <div><h3>A disk of spokes is a set of chains until it is tied</h3><p>Eight crawler chains on a fixed hub do not feel one another. Tie them with rung tendons and a wobble in one spoke spreads to the others, falling about sevenfold to the next spoke and roughly halving with each spoke after that. A toned rung, one already holding a little tension, carries more than a slack one, because a pull-only tendon transmits only when it is taut.</p></div>
+    <div><h3>The self-model finds the sheet</h3><p>When every junction babbles, the bench's self-model read-out recovers each spoke as a chain. When the rungs babble too, as muscles of their own, each rung's strongest co-mover is the rung beside it across the same gap. Read with a sheet's answer key (units that bound a common cell) the body comes out at 0.94. The self-model reads the disk as cells, not as a bundle of chains.</p></div>
+    <div><h3>What is not here yet</h3><p>A folding sheet, a tube or a sphere needs junctions that also pitch and roll: the "configure DOF" move in the preprint. Gravity and ground for closed bodies, and the full Hill block (with its series and parallel elements) at the junctions, are next.</p></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:6px"><div class="wrap">
+  <h2>Is this the Python run?</h2>
+  <p class="note">The bodies are the MJCF that <code>smn_lab.caz_tendon</code> builds (commit <code id="sha"></code>). On loading, this page re-runs three reference runs and compares every junction angle every 0.1 s for 3 s with the Python run of the same drivers.</p>
+  <div class="scroll"><table class="stack" id="par"><thead><tr><th>Reference run</th><th>Largest junction angle</th><th>Largest difference from Python</th></tr></thead><tbody></tbody></table></div>
+  <p class="note">Babble uses a different random-number generator in the browser, so it is not compared step for step; its statistics are what matter. The numbers beside each reading ("Python, 20 s") are the probe's own results for the same condition, after a 4 s warm-up.</p>
+</div></section>
+
+<footer class="band" style="padding-top:0"><div class="wrap">smn-lab · Nagarjuna &amp; Karnam · github.com/gnowgi/smn-lab · physics by MuJoCo (WebAssembly build)</div></footer>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

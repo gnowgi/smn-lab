@@ -52,11 +52,19 @@ th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);verti
 td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .scroll{overflow-x:auto}code{font-size:.9em;overflow-wrap:anywhere}footer{color:var(--mute);font-size:13px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.legend{display:none}}
+nav.morph{position:sticky;top:0;z-index:20;padding:0 max(4vw,16px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav.morph .wrap{display:flex;gap:6px 14px;align-items:center;flex-wrap:wrap;padding:10px 0;font-size:14px}
+nav.morph .lab{color:var(--mute);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+nav.morph a{color:var(--ink);text-decoration:none;padding:4px 12px;border-radius:999px;border:1px solid var(--line)}
+nav.morph a:hover{border-color:var(--mute)}
+nav.morph a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav.morph .note{color:var(--mute);font-size:12px;margin-left:auto}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
 </head>
 <body>
+<nav class="morph" aria-label="Morphologies"><div class="wrap"><span class="lab">Bodies</span><a href="../">Crawlers &amp; medusa · two habitats</a><a href="../disk/" aria-current="page">Two-layer disk</a><a href="../closed/">Ring &amp; spoked disk</a><span class="note">one block, many bodies</span></div></nav>
 <header class="band"><div class="wrap">
   <h1>A two-layer disk, built from one viscoelastic unit</h1>
   <p class="lede"><b>The simplest Hydra-like body on the SMN bench:</b> two sheets, an outer face (ectoderm) and an inner face (endoderm), joined only where they fold into each other at the rim. Every link is the same pull-only unit, a contractile element with a spring and a damper. Poke the outer face and watch the disturbance travel. This is the bench's own model, running live in your browser.</p>
