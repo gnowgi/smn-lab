@@ -37,7 +37,7 @@ experiment is labelled as a playground extension.
 
 ```bash
 cd playground && npm ci              # @mujoco/mujoco 4.0.1, three 0.187.0 (pinned)
-bash tools/parity.sh                 # needs python3 with mujoco==4.0.1 (same version as the WASM build)
+bash tools/parity.sh                 # uses the repo's .venv (or $PYTHON); bit-level parity needs mujoco==4.0.1 there
 bash tools/build.sh                  # -> playground/dist
 python3 -m http.server -d dist 8000  # playground: http://localhost:8000/   two-layer disk: http://localhost:8000/disk/
 ```
