@@ -221,10 +221,35 @@ def plot(log, stats, out):
     print(f"[saved] {out}")
 
 
+def run_scaled(args, figdir):
+    """Opt-in: the same C1 organism (gravity, touch skin, object, halt-on-contact) as a
+    layered worm of threads x 30 CAZ, with the per-CAZ data streams analysed.
+    NB: touch_peak is the raw one-step impact transient of a faster, longer worm
+    (force ~ momentum / dt), so it is much larger than the 3-block crawler's."""
+    from scaled_worm import simulate, spec_from_args
+    from worm_streams import report_scaled
+    spec = spec_from_args(args)
+    log = simulate(spec, mode="c1", source=SOURCE, source_sigma=1.0, objects=[OBJECT],
+                   t_end=args.t_end or T_END, seed=args.seed, halt_gate=HALT_GATE,
+                   halt_s=HALT_S, progress=True)
+    st, inv = report_scaled(log, "c1_touch", figdir, args.save_streams)
+    ok = (st["touch_peak"] > st["weight_baseline"] + log["margin"]
+          and st["halt_frac"] > 0.05 and st["closest_gap"] > 0.3)
+    print("  verdict:", "PASS: chemotactic crawl; touch skin registers the object; contact halts "
+          "the wave." if ok else "INCONCLUSIVE — tune drag/touch/halt params.")
+
+
 if __name__ == "__main__":
+    import argparse
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from scaled_worm import add_scale_args
+    args = add_scale_args(argparse.ArgumentParser(description=__doc__.split("\n")[0])).parse_args()
     here = os.path.dirname(os.path.abspath(__file__))
     figdir = os.path.join(here, "..", "figures")
     os.makedirs(figdir, exist_ok=True)
+    if args.caz or args.threads:
+        run_scaled(args, figdir)
+        sys.exit(0)
     log = run()
     stats = summarize(log)
     print("\n=== C1 — crawler under gravity: touch skin + objects ===")

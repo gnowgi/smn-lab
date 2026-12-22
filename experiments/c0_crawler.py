@@ -177,10 +177,32 @@ def plot(log, stats, out):
     print(f"[saved] {out}")
 
 
+def run_scaled(args, figdir):
+    """Opt-in: the same C0 organism as a layered worm of threads x 30 CAZ, with the
+    per-CAZ data streams analysed. See scaled_worm.py / worm_streams.py."""
+    from scaled_worm import simulate, spec_from_args
+    from worm_streams import report_scaled
+    spec = spec_from_args(args)
+    log = simulate(spec, mode="c0", source=SOURCE, t_end=args.t_end or 30.0,
+                   seed=args.seed, progress=True)
+    st, inv = report_scaled(log, "c0_crawler", figdir, args.save_streams)
+    ok = st["net_disp_bl"] > 0.7 and st["closest_gap"] > 0.3
+    print("  verdict:", "PASS: non-inertial locomotion AND it closed on the source "
+          "(closest approach; C0-scaled has no halt, so it may swim past)."
+          if ok else "INCONCLUSIVE — tune drag/wave/turn params.")
+
+
 if __name__ == "__main__":
+    import argparse
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from scaled_worm import add_scale_args
+    args = add_scale_args(argparse.ArgumentParser(description=__doc__.split("\n")[0])).parse_args()
     here = os.path.dirname(os.path.abspath(__file__))
     figdir = os.path.join(here, "..", "figures")
     os.makedirs(figdir, exist_ok=True)
+    if args.caz or args.threads:
+        run_scaled(args, figdir)
+        sys.exit(0)
     log = run()
     stats = summarize(log)
     print("\n=== C0 — minimal axial crawler ===")
